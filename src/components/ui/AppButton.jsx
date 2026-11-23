@@ -21,9 +21,16 @@ function AppButton({
   variant = 'primary',
   disabled = false,
   onClick,
+  ...rest
 }) {
   return (
-    <Btn type={type} $variant={variant} disabled={disabled} onClick={onClick}>
+    <Btn
+      type={type}
+      $variant={variant}
+      disabled={disabled}
+      onClick={onClick}
+      {...rest}
+    >
       {children}
     </Btn>
   )
