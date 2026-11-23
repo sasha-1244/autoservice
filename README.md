@@ -1,16 +1,27 @@
-# React + Vite
+# Автосервіс: вебсистема обліку та керування
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Навчальний проєкт з дисципліни «Технологія компонентного програмування для веб» (React + Vite).
 
-Currently, two official plugins are available:
+## Поточний стан (Л 1.2)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Компонентна структура: компонування, навігація, каталог послуг, спільні UI-компоненти.
+- Макет форми запису на ремонт (дані не зберігаються).
+- Оформлення: styled-components.
 
-## React Compiler
+## Запуск
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+Збірка: `npm run build`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Документація
+
+- `docs/project-plan.md`: план проєкту
+- `docs/component-architecture.md`: ієрархія, контракти, обґрунтування
+
+## Наступні кроки
+
+Стан і хуки (Л 2.1), маршрутизація (Л 2.2), форми та CRUD (Л 3.1), сервісний рівень (Л 3.2).
