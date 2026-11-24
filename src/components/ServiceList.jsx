@@ -1,8 +1,8 @@
 import ServiceCard from './ServiceCard'
 
-function ServiceList({ items }) {
+function ServiceList({ items, emptyText = 'Послуг поки немає.' }) {
   if (items.length === 0) {
-    return <p>Послуг поки немає.</p>
+    return <p>{emptyText}</p>
   }
 
   return (
