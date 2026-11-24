@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import PageHeading from '../components/ui/PageHeading'
 import Section from '../components/ui/Section'
 import ServiceFilters from '../components/ServiceFilters'
@@ -15,6 +16,9 @@ function ServiceListPage({ items }) {
     visibleServices,
     resetFilters,
   } = useServiceFilters(items)
+  const orderSearch = selectedId
+    ? `?${new URLSearchParams({ serviceId: selectedId })}`
+    : ''
 
   return (
     <>
@@ -26,11 +30,16 @@ function ServiceListPage({ items }) {
           onSearchChange={setSearch}
           onOnlyAvailableChange={setOnlyAvailable}
           onReset={resetFilters}
+
         />
         <p aria-live="polite">
           Знайдено: {visibleServices.length} з {items.length}
         </p>
-
+        <p>
+          <Link to={`/orders/new${orderSearch}`}>
+            Підготувати новий запис
+          </Link>
+        </p>
         <ServiceList
           items={visibleServices}
           selectedId={selectedId}

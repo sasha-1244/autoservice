@@ -1,22 +1,25 @@
 import { Link } from 'react-router'
 import PageHeading from '../components/ui/PageHeading'
+import Section from '../components/ui/Section'
 
-function NotFoundPage({
-  title = '404: сторінку не знайдено',
-  message = 'Перевірте адресу або перейдіть до каталогу.',
-}) {
+function HomePage() {
   return (
     <>
-      <PageHeading title={title} />
-      <p>{message}</p>
-      <p>
-        <Link to="/services">Відкрити каталог послуг</Link>
-      </p>
-      <p>
-        <Link to="/">На головну</Link>
-      </p>
+      <PageHeading title="Головна" />
+      <Section id="about" title="Про систему">
+        <p>
+          Вебсистема обліку та керування автосервісом: послуги, клієнти,
+          автомобілі й замовлення в одному місці.
+        </p>
+        <p>
+          <Link to="/services">Відкрити каталог послуг</Link>
+        </p>
+        <p>
+          <Link to="/orders">Переглянути демонстраційні записи</Link>
+        </p>
+      </Section>
     </>
   )
 }
 
-export default NotFoundPage
+export default HomePage

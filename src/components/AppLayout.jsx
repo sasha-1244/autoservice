@@ -6,6 +6,7 @@ import ServiceSelectionProvider from '../providers/ServiceSelectionProvider'
 const navigationLinks = [
   { to: '/', label: 'Головна', end: true },
   { to: '/services', label: 'Каталог послуг' },
+  { to: '/orders', label: 'Записи на ремонт' },
 ]
 
 const SkipLink = styled.a`
@@ -29,7 +30,6 @@ const Header = styled.header`
   padding: 12px 20px;
   background: #222;
 `
-
 
 const SiteTitle = styled(Link)`
   color: #fff;
