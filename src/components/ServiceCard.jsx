@@ -4,37 +4,65 @@ import StatusBadge from './StatusBadge'
 import AppButton from './ui/AppButton'
 
 const Card = styled.article`
-  padding: 12px 16px;
-  border: 1px solid #ccc;
+  border: 1px solid #c9d1d9;
   border-radius: 8px;
-  text-align: left;
+  padding: 16px;
+  background: #ffffff;
+  ${({ $selected }) =>
+    $selected &&
+    `
+    border-color: #172b3a;
+    box-shadow: 0 0 0 2px #172b3a;
+  `}
 `
 
-function ServiceCard({ item }) {
+const Actions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+`
+
+function ServiceCard({ item, selected = false, onSelect }) {
   const [detailsOpen, setDetailsOpen] = useState(false)
   const descriptionId = `service-${item.id}-description`
 
   return (
-    <Card>
+    <Card $selected={selected}>
       <h3>{item.name}</h3>
+
+      <p>{item.category}</p>
+      <p>Вартість: {item.price} грн</p>
       <p>
-        {item.category} · від {item.price} грн
+        <StatusBadge available={item.available} />
       </p>
-      {detailsOpen && <p id={descriptionId}>{item.description}</p>}
-      <StatusBadge available={item.available} />
-      <div style={{ marginTop: 8 }}>
+
+      <p id={descriptionId} hidden={!detailsOpen}>
+        {item.description}
+      </p>
+
+      <Actions>
         <AppButton
           variant="secondary"
-          onClick={() => setDetailsOpen((open) => !open)}
           aria-expanded={detailsOpen}
           aria-controls={descriptionId}
+          onClick={() => setDetailsOpen((previous) => !previous)}
         >
-          {detailsOpen ? 'Сховати опис' : 'Показати опис'}
-
+          {detailsOpen ? 'Згорнути опис' : 'Показати опис'}
         </AppButton>
-      </div>
+
+        <AppButton
+          aria-pressed={selected}
+          onClick={() => onSelect(item.id)}
+        >
+          Вибрати «{item.name}»
+        </AppButton>
+      </Actions>
+
+      {selected && <p>Обрано для запису.</p>}
     </Card>
   )
 }
+
 
 export default ServiceCard

@@ -3,7 +3,7 @@ import AppLayout from './components/AppLayout'
 import Section from './components/ui/Section'
 import ServiceFilters from './components/ServiceFilters'
 import ServiceList from './components/ServiceList'
-import OrderFormPreview from './components/OrderFormPreview'
+import OrderSection from './components/OrderSection'
 import { services } from './data/services'
 
 const links = [
@@ -15,22 +15,34 @@ const links = [
 function App() {
   const [search, setSearch] = useState('')
   const [onlyAvailable, setOnlyAvailable] = useState(false)
+  const [selectedId, setSelectedId] = useState(null)
 
-  const query = search.trim().toLowerCase()
+  const query = search.trim().toLocaleLowerCase('uk')
   const visibleServices = services.filter(
     (service) =>
-      service.name.toLowerCase().includes(query) &&
+      service.name.toLocaleLowerCase('uk').includes(query) &&
       (!onlyAvailable || service.available)
   )
+  const selectedItem = services.find((service) => service.id === selectedId)
 
   function resetFilters() {
     setSearch('')
     setOnlyAvailable(false)
   }
 
+
+  function handleSelect(id) {
+    if (services.some((service) => service.id === id)) {
+      setSelectedId(id)
+    }
+  }
+
+  function handleClearSelection() {
+    setSelectedId(null)
+  }
+
   return (
     <AppLayout links={links}>
-
       <Section id="about" title="Про систему">
         <p>
           Вебсистема обліку та керування автосервісом: послуги, клієнти,
@@ -51,13 +63,25 @@ function App() {
         </p>
         <ServiceList
           items={visibleServices}
-          emptyText="За вашими умовами нічого не знайдено."
+
+          selectedId={selectedId}
+          onSelect={handleSelect}
+          emptyText={
+            services.length === 0
+              ? 'Послуг поки немає.'
+              : 'За вашими умовами нічого не знайдено.'
+          }
         />
+        <p>
+          <a href="#order">Перейти до запису на ремонт</a>
+        </p>
       </Section>
 
-      <Section id="order" title="Запис на ремонт">
-        <OrderFormPreview idPrefix="order" />
-      </Section>
+      <OrderSection
+        key={selectedId ?? 'empty'}
+        item={selectedItem}
+        onClearSelection={handleClearSelection}
+      />
     </AppLayout>
   )
 }

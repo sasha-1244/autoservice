@@ -1,6 +1,11 @@
 import ServiceCard from './ServiceCard'
 
-function ServiceList({ items, emptyText = 'Послуг поки немає.' }) {
+function ServiceList({
+  items,
+  selectedId,
+  onSelect,
+  emptyText = 'Послуг поки немає.',
+}) {
   if (items.length === 0) {
     return <p>{emptyText}</p>
   }
@@ -16,11 +21,16 @@ function ServiceList({ items, emptyText = 'Послуг поки немає.' })
     >
       {items.map((item) => (
         <li key={item.id}>
-          <ServiceCard item={item} />
+          <ServiceCard
+            item={item}
+            selected={item.id === selectedId}
+            onSelect={onSelect}
+          />
         </li>
       ))}
     </ul>
   )
+
 }
 
 export default ServiceList
