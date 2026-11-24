@@ -15,7 +15,7 @@ function HomePage() {
           <Link to="/services">Відкрити каталог послуг</Link>
         </p>
         <p>
-          <Link to="/orders">Переглянути демонстраційні записи</Link>
+          <Link to="/orders">Переглянути записи</Link>
         </p>
       </Section>
     </>

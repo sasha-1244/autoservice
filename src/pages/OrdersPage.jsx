@@ -1,91 +1,69 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
-import styled from 'styled-components'
 import PageHeading from '../components/ui/PageHeading'
+import AppButton from '../components/ui/AppButton'
+import OrderFilters from '../components/OrderFilters'
+import OrderTable from '../components/OrderTable'
 import useOrders from '../hooks/useOrders'
-
-const TableScroll = styled.div`
-  overflow-x: auto;
-`
-
-const Table = styled.table`
-  width: 100%;
-  border-collapse: collapse;
-
-  caption {
-    text-align: left;
-    margin-block: 0.75rem;
-  }
-
-  th,
-  td {
-    padding: 0.625rem;
-    border: 1px solid #c7d2dc;
-    text-align: left;
-    vertical-align: top;
-  }
-`
-
-const Actions = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-`
+import useOrderFilters from '../hooks/useOrderFilters'
+import useDeleteOrder from '../hooks/useDeleteOrder'
 
 function OrdersPage({ items }) {
   const { orders } = useOrders()
+  const filters = useOrderFilters(orders, items)
+  const deleteWithConfirmation = useDeleteOrder(items)
+  const [error, setError] = useState('')
+
+  function handleDelete(order) {
+    setError('')
+    const result = deleteWithConfirmation(order)
+    if (!result.ok && !result.cancelled) setError(result.message)
+  }
 
   return (
     <>
       <PageHeading title="Записи на ремонт" />
-      <p>Нижче наведено локальні записи на ремонт.</p>
+      <p>
+        <Link to="/orders/new">Підготувати новий запис</Link>
+      </p>
+      <OrderFilters
+        query={filters.query}
+        callback={filters.callback}
+        sort={filters.sort}
+
+        onQueryChange={filters.setQuery}
+        onCallbackChange={filters.setCallback}
+        onSortChange={filters.setSort}
+        onReset={filters.resetFilters}
+      />
+      <p aria-live="polite">
+        Показано: {filters.visibleOrders.length} із {orders.length}
+      </p>
+      {error && <p role="alert">{error}</p>}
       {orders.length === 0 ? (
         <>
           <p>Записів ще немає.</p>
           <p>
-            <Link to="new">Підготувати новий запис</Link>
+            <Link to="/services">Виберіть послугу для першого запису</Link>
           </p>
         </>
+      ) : filters.visibleOrders.length === 0 ? (
+        <>
+          <p>За цими умовами нічого не знайдено.</p>
+          <AppButton variant="secondary" onClick={filters.resetFilters}>
+            Показати всі записи
+          </AppButton>
+        </>
       ) : (
-        <TableScroll>
-          <Table>
-            <caption>Поточні локальні записи</caption>
-            <thead>
-              <tr>
-                <th scope="col">Послуга</th>
-                <th scope="col">Опис проблеми</th>
-                <th scope="col">Тривалість, год</th>
-                <th scope="col">Дія</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => {
-                const item = items.find((entry) => entry.id === order.serviceId)
-                const encodedId = encodeURIComponent(order.id)
-
-                return (
-                  <tr key={order.id}>
-                    <td>{item?.name ?? 'Послуга відсутня в каталозі'}</td>
-                    <td>{order.problem}</td>
-                    <td>{order.durationHours}</td>
-                    <td>
-                      <Actions>
-                        <Link to={`/orders/${encodedId}`}>
-                          Переглянути {order.id}
-                        </Link>
-                        <Link to={`/orders/${encodedId}/edit`}>
-                          Редагувати {order.id}
-                        </Link>
-                      </Actions>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </Table>
-        </TableScroll>
+        <OrderTable
+          orders={filters.visibleOrders}
+          items={items}
+          onDelete={handleDelete}
+        />
       )}
     </>
   )
+
 }
 
 export default OrdersPage
