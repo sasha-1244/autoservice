@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import styled from 'styled-components'
 import StatusBadge from './StatusBadge'
 import AppButton from './ui/AppButton'
@@ -29,7 +30,11 @@ function ServiceCard({ item, selected = false, onSelect }) {
 
   return (
     <Card $selected={selected}>
-      <h3>{item.name}</h3>
+      <h3>
+        <Link to={`/services/${encodeURIComponent(item.id)}`}>
+          {item.name}
+        </Link>
+      </h3>
 
       <p>{item.category}</p>
       <p>Вартість: {item.price} грн</p>
@@ -63,6 +68,5 @@ function ServiceCard({ item, selected = false, onSelect }) {
     </Card>
   )
 }
-
 
 export default ServiceCard
