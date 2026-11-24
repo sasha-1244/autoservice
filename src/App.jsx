@@ -9,7 +9,6 @@ import OrderCreatePage from './pages/OrderCreatePage'
 import OrderEditPage from './pages/OrderEditPage'
 import NotFoundPage from './pages/NotFoundPage'
 import { services } from './data/services'
-import { orders } from './data/orders'
 
 function App() {
   return (
@@ -26,15 +25,12 @@ function App() {
         </Route>
 
         <Route path="orders" element={<OrdersLayout />}>
-          <Route
-            index
-            element={<OrdersPage orders={orders} items={services} />}
-          />
+          <Route index element={<OrdersPage items={services} />} />
 
           <Route path="new" element={<OrderCreatePage items={services} />} />
           <Route
             path=":orderId/edit"
-            element={<OrderEditPage orders={orders} items={services} />}
+            element={<OrderEditPage items={services} />}
           />
         </Route>
 

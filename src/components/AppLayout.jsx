@@ -2,6 +2,7 @@ import styled from 'styled-components'
 import { Link, Outlet } from 'react-router'
 import Navigation from './Navigation'
 import ServiceSelectionProvider from '../providers/ServiceSelectionProvider'
+import OrdersProvider from '../providers/OrdersProvider'
 
 const navigationLinks = [
   { to: '/', label: 'Головна', end: true },
@@ -47,7 +48,9 @@ function AppLayout({ items }) {
       </Header>
       <main id="main-content" tabIndex={-1} style={{ padding: 20 }}>
         <ServiceSelectionProvider items={items}>
-          <Outlet />
+          <OrdersProvider items={items}>
+            <Outlet />
+          </OrdersProvider>
         </ServiceSelectionProvider>
       </main>
       <footer style={{ padding: 20 }}>Автосервіс © 2026</footer>

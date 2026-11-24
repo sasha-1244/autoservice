@@ -1,5 +1,6 @@
 import styled from 'styled-components'
 import { NavLink, Outlet } from 'react-router'
+import OrderNotice from './OrderNotice'
 
 const SubNav = styled.nav`
   display: flex;
@@ -25,6 +26,8 @@ function OrdersLayout() {
         </SubLink>
         <SubLink to="new">Новий запис</SubLink>
       </SubNav>
+      <p>Локальні дані зберігаються до перезавантаження сторінки.</p>
+      <OrderNotice />
       <Outlet />
     </>
   )

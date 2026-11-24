@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import styled from 'styled-components'
 import PageHeading from '../components/ui/PageHeading'
+import useOrders from '../hooks/useOrders'
 
 const TableScroll = styled.div`
   overflow-x: auto;
@@ -24,13 +25,14 @@ const Table = styled.table`
   }
 `
 
-function OrdersPage({ orders, items }) {
+function OrdersPage({ items }) {
+  const { orders } = useOrders()
+
   return (
     <>
       <PageHeading title="Записи на ремонт" />
-      <p>Нижче наведено локальні демонстраційні записи.</p>
+      <p>Нижче наведено локальні записи на ремонт.</p>
       {orders.length === 0 ? (
-
         <>
           <p>Записів ще немає.</p>
           <p>
@@ -63,7 +65,6 @@ function OrdersPage({ orders, items }) {
                     </td>
                   </tr>
                 )
-
               })}
             </tbody>
           </Table>

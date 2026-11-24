@@ -1,8 +1,10 @@
 import { useNavigate, useParams } from 'react-router'
 import OrderEditor from '../components/OrderEditor'
+import useOrders from '../hooks/useOrders'
 import NotFoundPage from './NotFoundPage'
 
-function OrderEditPage({ orders, items }) {
+function OrderEditPage({ items }) {
+  const { orders } = useOrders()
   const { orderId } = useParams()
   const navigate = useNavigate()
   const order = orders.find((entry) => entry.id === orderId)
@@ -22,7 +24,7 @@ function OrderEditPage({ orders, items }) {
     return (
       <NotFoundPage
         title="Послуга запису відсутня"
-        message="Демонстраційний запис посилається на послугу, якої немає в каталозі."
+        message="Запис посилається на послугу, якої немає в каталозі."
       />
     )
   }
