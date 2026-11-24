@@ -25,6 +25,12 @@ const Table = styled.table`
   }
 `
 
+const Actions = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+`
+
 function OrdersPage({ items }) {
   const { orders } = useOrders()
 
@@ -42,26 +48,34 @@ function OrdersPage({ items }) {
       ) : (
         <TableScroll>
           <Table>
-            <caption>Записи для перевірки навігації</caption>
+            <caption>Поточні локальні записи</caption>
             <thead>
               <tr>
                 <th scope="col">Послуга</th>
                 <th scope="col">Опис проблеми</th>
+                <th scope="col">Тривалість, год</th>
                 <th scope="col">Дія</th>
               </tr>
             </thead>
             <tbody>
               {orders.map((order) => {
                 const item = items.find((entry) => entry.id === order.serviceId)
+                const encodedId = encodeURIComponent(order.id)
 
                 return (
                   <tr key={order.id}>
                     <td>{item?.name ?? 'Послуга відсутня в каталозі'}</td>
                     <td>{order.problem}</td>
+                    <td>{order.durationHours}</td>
                     <td>
-                      <Link to={`${encodeURIComponent(order.id)}/edit`}>
-                        Редагувати {order.id}
-                      </Link>
+                      <Actions>
+                        <Link to={`/orders/${encodedId}`}>
+                          Переглянути {order.id}
+                        </Link>
+                        <Link to={`/orders/${encodedId}/edit`}>
+                          Редагувати {order.id}
+                        </Link>
+                      </Actions>
                     </td>
                   </tr>
                 )

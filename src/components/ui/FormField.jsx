@@ -12,17 +12,28 @@ const Hint = styled.small`
   color: #666;
 `
 
-function FormField({ id, label, hint, children }) {
+const ErrorText = styled.small`
+  color: #b3261e;
+  font-weight: 600;
+`
+
+function FormField({ id, label, hint, error, children }) {
   const hintId = `${id}-hint`
+  const errorId = `${id}-error`
+  const describedBy = [hint ? hintId : null, error ? errorId : null]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <Wrap>
       <label htmlFor={id}>{label}</label>
       {cloneElement(children, {
         id,
-        'aria-describedby': hint ? hintId : undefined,
+        'aria-describedby': describedBy || undefined,
+        'aria-invalid': error ? true : undefined,
       })}
       {hint && <Hint id={hintId}>{hint}</Hint>}
+      {error && <ErrorText id={errorId}>{error}</ErrorText>}
     </Wrap>
   )
 }

@@ -1,49 +1,48 @@
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import PageHeading from '../components/ui/PageHeading'
-import AppButton from '../components/ui/AppButton'
-import StatusBadge from '../components/StatusBadge'
-import useServiceSelection from '../hooks/useServiceSelection'
+import useOrders from '../hooks/useOrders'
 import NotFoundPage from './NotFoundPage'
 
-function ServiceDetailsPage({ items }) {
-  const { serviceId } = useParams()
-  const navigate = useNavigate()
-  const { selectService } = useServiceSelection()
-  const item = items.find((entry) => entry.id === serviceId)
+function OrderDetailsPage({ items }) {
+  const { orderId } = useParams()
+  const { orders } = useOrders()
+  const order = orders.find((entry) => entry.id === orderId)
 
-  if (!item) {
+  if (!order) {
     return (
       <NotFoundPage
-        title="Послугу не знайдено"
-        message="У локальному каталозі немає послуги з таким ідентифікатором."
+        title="Запис не знайдено"
+        message="Перевірте ідентифікатор запису в адресі."
       />
     )
   }
 
-  function handlePrepareOrder() {
-    selectService(item.id)
-    const search = new URLSearchParams({ serviceId: item.id })
-    navigate(`/orders/new?${search}`)
-  }
+  const item = items.find((entry) => entry.id === order.serviceId)
 
   return (
     <>
-      <PageHeading title={item.name} />
-      <p>{item.category}</p>
-
-      <p>Вартість: {item.price} грн</p>
+      <PageHeading title={`Запис ${order.id}`} />
+      <dl>
+        <dt>Послуга</dt>
+        <dd>{item?.name ?? 'Послуга відсутня в каталозі'}</dd>
+        <dt>Опис проблеми</dt>
+        <dd>{order.problem}</dd>
+        <dt>Орієнтовна тривалість, год</dt>
+        <dd>{order.durationHours}</dd>
+        <dt>Дзвінок</dt>
+        <dd>{order.needsCallback ? 'Потрібен' : 'Не потрібен'}</dd>
+      </dl>
+      <p>Збережений запис не є підтвердженням ремонту.</p>
       <p>
-        <StatusBadge available={item.available} />
+        <Link to={`/orders/${encodeURIComponent(order.id)}/edit`}>
+          Редагувати запис
+        </Link>
       </p>
-      <p>{item.description}</p>
-      <AppButton onClick={handlePrepareOrder}>
-        Вибрати й підготувати запис
-      </AppButton>
       <p>
-        <Link to="/services">До каталогу без фільтрів</Link>
+        <Link to="/orders">До всіх записів</Link>
       </p>
     </>
   )
 }
 
-export default ServiceDetailsPage
+export default OrderDetailsPage

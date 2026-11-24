@@ -4,7 +4,7 @@ import useOrders from '../hooks/useOrders'
 import NotFoundPage from './NotFoundPage'
 
 function OrderEditPage({ items }) {
-  const { orders } = useOrders()
+  const { orders, updateOrder } = useOrders()
   const { orderId } = useParams()
   const navigate = useNavigate()
   const order = orders.find((entry) => entry.id === orderId)
@@ -29,6 +29,16 @@ function OrderEditPage({ items }) {
     )
   }
 
+  function handleSave(input) {
+    const result = updateOrder(order.id, input)
+    if (result.ok) {
+      navigate(`/orders/${encodeURIComponent(result.record.id)}`, {
+        replace: true,
+      })
+    }
+    return result
+  }
+
   return (
     <OrderEditor
       key={`edit-${order.id}`}
@@ -36,9 +46,12 @@ function OrderEditPage({ items }) {
       item={item}
       initialDraft={{
         problem: order.problem,
+        durationHours: order.durationHours,
         needsCallback: order.needsCallback,
       }}
-      onCancel={() => navigate('/orders')}
+      onSave={handleSave}
+      submitLabel="Зберегти зміни"
+      onCancel={() => navigate(`/orders/${encodeURIComponent(order.id)}`)}
     />
   )
 }

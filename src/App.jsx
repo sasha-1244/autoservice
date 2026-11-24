@@ -6,6 +6,7 @@ import ServiceListPage from './pages/ServiceListPage'
 import ServiceDetailsPage from './pages/ServiceDetailsPage'
 import OrdersPage from './pages/OrdersPage'
 import OrderCreatePage from './pages/OrderCreatePage'
+import OrderDetailsPage from './pages/OrderDetailsPage'
 import OrderEditPage from './pages/OrderEditPage'
 import NotFoundPage from './pages/NotFoundPage'
 import { services } from './data/services'
@@ -28,6 +29,10 @@ function App() {
           <Route index element={<OrdersPage items={services} />} />
 
           <Route path="new" element={<OrderCreatePage items={services} />} />
+          <Route
+            path=":orderId"
+            element={<OrderDetailsPage items={services} />}
+          />
           <Route
             path=":orderId/edit"
             element={<OrderEditPage items={services} />}

@@ -5,64 +5,118 @@ function OrderForm({
   idPrefix,
   serviceName,
   draft,
-  onProblemChange,
-  onCallbackChange,
+  errors,
+  operationError,
+  onChange,
+  onBlur,
+  onSubmit,
   onReset,
+  submitLabel,
 }) {
   const nameId = `${idPrefix}-service`
   const problemId = `${idPrefix}-problem`
+  const hoursId = `${idPrefix}-hours`
+  const callbackId = `${idPrefix}-callback`
   const noticeId = `${idPrefix}-notice`
+  const hasErrors = Object.keys(errors).length > 0
+  const callbackDescribedBy = `${callbackId}-hint${
+    errors.needsCallback ? ` ${callbackId}-error` : ''
+  }`
 
   return (
     <form
-      aria-label="Чернетка запису на ремонт"
+      noValidate
+      aria-label="Форма запису на ремонт"
       aria-describedby={noticeId}
-      onSubmit={(event) => event.preventDefault()}
+      onSubmit={onSubmit}
     >
       <p id={noticeId}>
-        Зміни не зберігаються. Чернетка скидається при виході зі сторінки,
-        зміні послуги чи запису або перезавантаженні. Надсилання ще
-        недоступне.
+        Збережіть зміни кнопкою нижче. Незбережене введення зникає при виході
+        зі сторінки або її перезавантаженні.
       </p>
 
+      {hasErrors && <p role="alert">Виправте позначені поля.</p>}
+      {errors.serviceId && <p role="alert">{errors.serviceId}</p>}
+      {operationError && <p role="alert">{operationError}</p>}
+
       <FormField id={nameId} label="Послуга">
-        <input id={nameId} name="serviceName" value={serviceName} readOnly />
+        <input name="serviceName" value={serviceName} readOnly />
       </FormField>
 
       <FormField
-
         id={problemId}
-        label="Опис проблеми"
-        hint="Опишіть, що саме не так з автомобілем."
+        label="Опис проблеми (обов’язково)"
+        hint="Від 10 до 500 символів без крайніх пробілів."
+        error={errors.problem}
       >
         <textarea
-          id={problemId}
           name="problem"
           rows={3}
+          required
           value={draft.problem}
-          onChange={(event) => onProblemChange(event.target.value)}
+          onChange={(event) => onChange('problem', event.target.value)}
+          onBlur={() => onBlur('problem')}
         />
       </FormField>
 
-      <label>
+      <FormField
+        id={hoursId}
+        label="Орієнтовна тривалість робіт, год (обов’язково)"
+        hint="Ціле число від 1 до 8."
+        error={errors.durationHours}
+      >
         <input
-          type="checkbox"
-          name="needsCallback"
-          checked={draft.needsCallback}
-          onChange={(event) => onCallbackChange(event.target.checked)}
-        />{' '}
-        Потрібен дзвінок для уточнення
-      </label>
+          name="durationHours"
+          type="number"
+          min={1}
+          max={8}
+          step={1}
+          required
+          value={draft.durationHours}
+          onChange={(event) => onChange('durationHours', event.target.value)}
+          onBlur={() => onBlur('durationHours')}
+        />
+      </FormField>
+
+      <div style={{ marginBottom: 12 }}>
+        <label htmlFor={callbackId}>
+          <input
+            id={callbackId}
+            name="needsCallback"
+            type="checkbox"
+            checked={draft.needsCallback}
+            onChange={(event) => onChange('needsCallback', event.target.checked)}
+            onBlur={() => onBlur('needsCallback')}
+            aria-invalid={Boolean(errors.needsCallback)}
+            aria-describedby={callbackDescribedBy}
+          />{' '}
+          Потрібен дзвінок для уточнення
+        </label>
+        <div>
+          <small id={`${callbackId}-hint`} style={{ color: '#666' }}>
+            Для робіт понад 4 години дзвінок обов’язковий.
+          </small>
+        </div>
+        {errors.needsCallback && (
+          <div>
+            <small
+              id={`${callbackId}-error`}
+              style={{ color: '#b3261e', fontWeight: 600 }}
+            >
+              {errors.needsCallback}
+            </small>
+          </div>
+        )}
+      </div>
 
       <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
+        <AppButton type="submit">{submitLabel}</AppButton>
         <AppButton variant="secondary" onClick={onReset}>
-          Очистити поля
+          Відновити початкові поля
         </AppButton>
-        <AppButton disabled>Надсилання буде доступне пізніше</AppButton>
       </div>
     </form>
   )
 }
-
 
 export default OrderForm

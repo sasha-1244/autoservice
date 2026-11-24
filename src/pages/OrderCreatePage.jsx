@@ -2,12 +2,14 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import PageHeading from '../components/ui/PageHeading'
 import OrderEditor from '../components/OrderEditor'
 import useServiceSelection from '../hooks/useServiceSelection'
+import useOrders from '../hooks/useOrders'
 import NotFoundPage from './NotFoundPage'
 
 function OrderCreatePage({ items }) {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { selectedId, clearSelection } = useServiceSelection()
+  const { createOrder } = useOrders()
   const serviceId = searchParams.get('serviceId')
 
   if (serviceId === null) {
@@ -31,7 +33,6 @@ function OrderCreatePage({ items }) {
     )
   }
 
-
   const item = items.find((entry) => entry.id === serviceId)
 
   if (!item) {
@@ -41,6 +42,16 @@ function OrderCreatePage({ items }) {
         message="Послуга з параметра serviceId відсутня в каталозі."
       />
     )
+  }
+
+  function handleSave(input) {
+    const result = createOrder(input)
+    if (result.ok) {
+      navigate(`/orders/${encodeURIComponent(result.record.id)}`, {
+        replace: true,
+      })
+    }
+    return result
   }
 
   function handleCancel() {
@@ -53,6 +64,8 @@ function OrderCreatePage({ items }) {
       key={`new-${item.id}`}
       title="Новий запис на ремонт"
       item={item}
+      onSave={handleSave}
+      submitLabel="Створити запис"
       onCancel={handleCancel}
       cancelLabel="Скасувати чернетку й очистити вибір"
     />
