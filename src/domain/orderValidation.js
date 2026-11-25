@@ -1,51 +1,70 @@
-export function validateOrder(input, services) {
-  const errors = {}
-  const problem = typeof input.problem === 'string' ? input.problem.trim() : ''
-  const hoursText = String(input.durationHours ?? '').trim()
-  const durationHours = Number(hoursText)
+import { describe, expect, it } from 'vitest'
+import { validateOrder } from './orderValidation'
 
-  if (!services.some((service) => service.id === input.serviceId)) {
-    errors.serviceId = 'Виберіть наявну послугу з каталогу.'
-  }
-
-  if (problem.length === 0) {
-    errors.problem = 'Опишіть проблему.'
-  } else if (problem.length < 10 || problem.length > 500) {
-    errors.problem = 'Опис має містити від 10 до 500 символів без крайніх пробілів.'
-  }
-
-  if (hoursText === '') {
-    errors.durationHours = 'Вкажіть орієнтовну тривалість робіт.'
-  } else if (
-    !Number.isInteger(durationHours) ||
-    durationHours < 1 ||
-    durationHours > 8
-  ) {
-    errors.durationHours = 'Тривалість має бути цілим числом від 1 до 8 годин.'
-  }
-
-  if (typeof input.needsCallback !== 'boolean') {
-    errors.needsCallback = 'Ознака дзвінка має бути логічним значенням.'
-  } else if (
-    !errors.durationHours &&
-    durationHours > 4 &&
-    !input.needsCallback
-  ) {
-    errors.needsCallback = 'Для робіт понад 4 години потрібен дзвінок для уточнення.'
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return { ok: false, errors }
-  }
-
-  return {
-    ok: true,
-    errors: {},
-    value: {
-      serviceId: input.serviceId,
-      problem,
-      durationHours,
-      needsCallback: input.needsCallback,
-    },
-  }
+const services = [{ id: 'svc-001' }]
+const base = {
+  serviceId: 'svc-001',
+  problem: 'Потрібна заміна масла',
+  durationHours: 2,
+  needsCallback: false,
 }
+const check = (patch) => validateOrder({ ...base, ...patch }, services)
+
+describe('validateOrder', () => {
+  it('приймає коректні дані й нормалізує значення', () => {
+    const result = check({ problem: '  Потрібна заміна масла  ', durationHours: '3' })
+    expect(result.ok).toBe(true)
+    expect(result.value).toEqual({
+      serviceId: 'svc-001',
+      problem: 'Потрібна заміна масла',
+      durationHours: 3,
+      needsCallback: false,
+    })
+  })
+
+  it.each([
+    ['порожній опис', '', false],
+    ['9 символів', 'а'.repeat(9), false],
+    ['9 символів після обрізання пробілів', ` ${'а'.repeat(9)} `, false],
+    ['10 символів', 'а'.repeat(10), true],
+    ['500 символів', 'а'.repeat(500), true],
+    ['501 символ', 'а'.repeat(501), false],
+  ])('опис: %s', (_name, problem, ok) => {
+
+    const result = check({ problem })
+    expect(result.ok).toBe(ok)
+    if (!ok) expect(result.errors.problem).toBeTruthy()
+  })
+
+  it.each([
+    [0, false],
+    [1, true],
+    [4, true],
+    [8, true],
+    [9, false],
+    [1.5, false],
+    ['', false],
+  ])('тривалість %j', (durationHours, ok) => {
+    const result = check({ durationHours })
+    // для 5+ годин окремо діє правило дзвінка, тут перевіряємо саме поле
+    expect(Boolean(result.errors.durationHours)).toBe(!ok)
+  })
+
+  it('роботи понад 4 години вимагають дзвінка', () => {
+    expect(check({ durationHours: 5, needsCallback: false }).errors.needsCallback).toBeTruthy()
+    expect(check({ durationHours: 4, needsCallback: false }).ok).toBe(true)
+    expect(check({ durationHours: 5, needsCallback: true }).ok).toBe(true)
+  })
+
+  it('відхиляє нелогічне значення дзвінка', () => {
+    expect(check({ needsCallback: 'так' }).errors.needsCallback).toBeTruthy()
+  })
+
+  it('відхиляє невідому послугу й не повертає value', () => {
+    const result = check({ serviceId: 'svc-999' })
+    expect(result.ok).toBe(false)
+
+    expect(result.errors.serviceId).toBeTruthy()
+    expect(result.value).toBeUndefined()
+  })
+})
