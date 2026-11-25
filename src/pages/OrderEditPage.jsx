@@ -29,8 +29,8 @@ function OrderEditPage({ items }) {
     )
   }
 
-  function handleSave(input) {
-    const result = updateOrder(order.id, input)
+  async function handleSave(input) {
+    const result = await updateOrder(order.id, input)
     if (result.ok) {
       navigate(`/orders/${encodeURIComponent(result.record.id)}`, {
         replace: true,

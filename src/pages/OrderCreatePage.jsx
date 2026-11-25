@@ -44,8 +44,8 @@ function OrderCreatePage({ items }) {
     )
   }
 
-  function handleSave(input) {
-    const result = createOrder(input)
+  async function handleSave(input) {
+    const result = await createOrder(input)
     if (result.ok) {
       navigate(`/orders/${encodeURIComponent(result.record.id)}`, {
         replace: true,

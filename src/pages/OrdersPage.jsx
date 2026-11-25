@@ -13,10 +13,14 @@ function OrdersPage({ items }) {
   const filters = useOrderFilters(orders, items)
   const deleteWithConfirmation = useDeleteOrder(items)
   const [error, setError] = useState('')
+  const [deletingId, setDeletingId] = useState('')
 
-  function handleDelete(order) {
+  async function handleDelete(order) {
+    if (deletingId) return
     setError('')
-    const result = deleteWithConfirmation(order)
+    setDeletingId(order.id)
+    const result = await deleteWithConfirmation(order)
+    setDeletingId('')
     if (!result.ok && !result.cancelled) setError(result.message)
   }
 
@@ -26,11 +30,11 @@ function OrdersPage({ items }) {
       <p>
         <Link to="/orders/new">Підготувати новий запис</Link>
       </p>
+
       <OrderFilters
         query={filters.query}
         callback={filters.callback}
         sort={filters.sort}
-
         onQueryChange={filters.setQuery}
         onCallbackChange={filters.setCallback}
         onSortChange={filters.setSort}
@@ -39,6 +43,7 @@ function OrdersPage({ items }) {
       <p aria-live="polite">
         Показано: {filters.visibleOrders.length} із {orders.length}
       </p>
+      {deletingId && <p role="status">Видалення…</p>}
       {error && <p role="alert">{error}</p>}
       {orders.length === 0 ? (
         <>
@@ -58,12 +63,12 @@ function OrdersPage({ items }) {
         <OrderTable
           orders={filters.visibleOrders}
           items={items}
+
           onDelete={handleDelete}
         />
       )}
     </>
   )
-
 }
 
 export default OrdersPage

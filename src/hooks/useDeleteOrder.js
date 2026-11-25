@@ -3,7 +3,7 @@ import useOrders from './useOrders'
 export default function useDeleteOrder(items) {
   const { deleteOrder } = useOrders()
 
-  return function deleteWithConfirmation(order) {
+    return async function deleteWithConfirmation(order) {
     const item = items.find((entry) => entry.id === order.serviceId)
     const name = item?.name ?? order.serviceId
     const confirmed = window.confirm(
@@ -13,6 +13,6 @@ export default function useDeleteOrder(items) {
     )
 
     if (!confirmed) return { ok: false, cancelled: true }
-    return deleteOrder(order.id)
+    return await deleteOrder(order.id)
   }
 }

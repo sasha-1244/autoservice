@@ -12,25 +12,29 @@ function OrderDetailsPage({ items }) {
   const { orders } = useOrders()
   const deleteWithConfirmation = useDeleteOrder(items)
   const [error, setError] = useState('')
+  const [deleting, setDeleting] = useState(false)
   const order = orders.find((entry) => entry.id === orderId)
 
   if (!order) {
     return (
       <NotFoundPage
         title="Запис не знайдено"
-        message="Запис відсутній у поточній локальній колекції."
+        message="Запис відсутній у поточній колекції."
       />
     )
   }
 
   const item = items.find((entry) => entry.id === order.serviceId)
 
-  function handleDelete() {
+  async function handleDelete() {
+    if (deleting) return
     setError('')
-    const result = deleteWithConfirmation(order)
+    setDeleting(true)
+
+    const result = await deleteWithConfirmation(order)
+    setDeleting(false)
     if (result.ok) navigate('/orders', { replace: true })
     else if (!result.cancelled) setError(result.message)
-
   }
 
   return (
@@ -53,15 +57,15 @@ function OrderDetailsPage({ items }) {
           Редагувати запис
         </Link>
       </p>
-      <AppButton variant="secondary" onClick={handleDelete}>
-        Видалити запис
+      <AppButton variant="secondary" onClick={handleDelete} disabled={deleting}>
+        {deleting ? 'Видалення…' : 'Видалити запис'}
       </AppButton>
       <p>
         <Link to="/orders">До всіх записів</Link>
       </p>
+
     </>
   )
 }
-
 
 export default OrderDetailsPage

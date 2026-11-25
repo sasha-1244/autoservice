@@ -12,6 +12,7 @@ function OrderForm({
   onSubmit,
   onReset,
   submitLabel,
+  submitting = false,
 }) {
   const nameId = `${idPrefix}-service`
   const problemId = `${idPrefix}-problem`
@@ -29,6 +30,7 @@ function OrderForm({
       aria-label="Форма запису на ремонт"
       aria-describedby={noticeId}
       onSubmit={onSubmit}
+
     >
       <p id={noticeId}>
         Збережіть зміни кнопкою нижче. Незбережене введення зникає при виході
@@ -61,6 +63,7 @@ function OrderForm({
 
       <FormField
         id={hoursId}
+
         label="Орієнтовна тривалість робіт, год (обов’язково)"
         hint="Ціле число від 1 до 8."
         error={errors.durationHours}
@@ -93,6 +96,7 @@ function OrderForm({
           Потрібен дзвінок для уточнення
         </label>
         <div>
+
           <small id={`${callbackId}-hint`} style={{ color: '#666' }}>
             Для робіт понад 4 години дзвінок обов’язковий.
           </small>
@@ -110,8 +114,10 @@ function OrderForm({
       </div>
 
       <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-        <AppButton type="submit">{submitLabel}</AppButton>
-        <AppButton variant="secondary" onClick={onReset}>
+        <AppButton type="submit" disabled={submitting}>
+          {submitting ? 'Збереження…' : submitLabel}
+        </AppButton>
+        <AppButton variant="secondary" onClick={onReset} disabled={submitting}>
           Відновити початкові поля
         </AppButton>
       </div>

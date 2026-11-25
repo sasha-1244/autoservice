@@ -29,6 +29,7 @@ function OrderEditor({
   const [touched, setTouched] = useState({})
   const [attempted, setAttempted] = useState(false)
   const [operationError, setOperationError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const validation = validateOrder({ ...draft, serviceId: item.id }, [item])
   const errors = Object.fromEntries(
@@ -50,8 +51,9 @@ function OrderEditor({
     setTouched((previous) => ({ ...previous, [field]: true }))
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+    if (submitting) return
     setAttempted(true)
     setOperationError('')
 
@@ -63,7 +65,9 @@ function OrderEditor({
       return
     }
 
-    const result = onSave(validation.value)
+    setSubmitting(true)
+    const result = await onSave(validation.value)
+    setSubmitting(false)
     if (!result.ok) {
       setOperationError(
         result.message || Object.values(result.errors ?? {}).join(' ')
