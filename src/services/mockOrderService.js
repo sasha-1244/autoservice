@@ -3,10 +3,28 @@ import { ServiceError } from './ServiceError.js'
 import { toOrderInput, toOrderList } from './orderContract.js'
 
 const storageKey = 'autoservice.orders.v1'
-const failures = new Set()
+const failuresKey = 'autoservice.orders.failures'
+
+function readFailures() {
+  try {
+    return new Set(JSON.parse(sessionStorage.getItem(failuresKey) ?? '[]'))
+  } catch {
+    return new Set()
+  }
+}
+
+function saveFailures(set) {
+  try {
+    sessionStorage.setItem(failuresKey, JSON.stringify([...set]))
+  } catch {
+    /* сховище недоступне: відмова не збережеться */
+  }
+}
 
 export function failNextMockOrder(operation) {
+  const failures = readFailures()
   failures.add(operation)
+  saveFailures(failures)
 }
 
 function pause(signal) {
@@ -30,7 +48,9 @@ function pause(signal) {
 
 async function before(operation, signal) {
   await pause(signal)
+  const failures = readFailures()
   if (failures.delete(operation)) {
+    saveFailures(failures)
     throw new ServiceError('Навчальна відмова сервісу. Повторіть дію.', {
       code: 'MOCK_FAILURE',
     })
@@ -100,3 +120,5 @@ export const mockOrderService = {
     write(records.filter((entry) => entry.id !== id))
   },
 }
+
+if (import.meta.env.DEV) window.failNextMockOrder = failNextMockOrder
