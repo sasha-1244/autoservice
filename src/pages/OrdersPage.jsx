@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import PageHeading from '../components/ui/PageHeading'
 import AppButton from '../components/ui/AppButton'
@@ -24,13 +24,22 @@ function OrdersPage({ items }) {
     if (!result.ok && !result.cancelled) setError(result.message)
   }
 
+  const handleDeleteRef = useRef(handleDelete)
+  useEffect(() => {
+    handleDeleteRef.current = handleDelete
+  })
+  const stableDelete = useCallback(
+    (order) => handleDeleteRef.current(order),
+
+    []
+  )
+
   return (
     <>
       <PageHeading title="Записи на ремонт" />
       <p>
         <Link to="/orders/new">Підготувати новий запис</Link>
       </p>
-
       <OrderFilters
         query={filters.query}
         callback={filters.callback}
@@ -54,6 +63,7 @@ function OrdersPage({ items }) {
         </>
       ) : filters.visibleOrders.length === 0 ? (
         <>
+
           <p>За цими умовами нічого не знайдено.</p>
           <AppButton variant="secondary" onClick={filters.resetFilters}>
             Показати всі записи
@@ -63,8 +73,7 @@ function OrdersPage({ items }) {
         <OrderTable
           orders={filters.visibleOrders}
           items={items}
-
-          onDelete={handleDelete}
+          onDelete={stableDelete}
         />
       )}
     </>

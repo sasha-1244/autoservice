@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react'
 import { Link } from 'react-router'
 import styled from 'styled-components'
 import AppButton from './ui/AppButton'
@@ -29,10 +30,41 @@ const Actions = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+
   gap: 4px;
 `
 
+const OrderRow = memo(function OrderRow({ order, serviceName, onDelete }) {
+  const path = `/orders/${encodeURIComponent(order.id)}`
+
+  return (
+    <tr>
+      <td>
+        <strong>{serviceName}</strong>
+        <p>{order.problem}</p>
+      </td>
+      <td>{order.durationHours}</td>
+      <td>{order.needsCallback ? 'Так' : 'Ні'}</td>
+      <td>
+        <Actions>
+          <Link to={path}>Переглянути</Link>
+          <Link to={`${path}/edit`}>Редагувати</Link>
+          <AppButton variant="secondary" onClick={() => onDelete(order)}>
+            Видалити
+          </AppButton>
+        </Actions>
+      </td>
+    </tr>
+  )
+})
+
 function OrderTable({ orders, items, onDelete }) {
+  const names = useMemo(
+    () => new Map(items.map((item) => [item.id, item.name])),
+    [items]
+  )
+
+
   return (
     <TableScroll>
       <Table>
@@ -46,33 +78,16 @@ function OrderTable({ orders, items, onDelete }) {
           </tr>
         </thead>
         <tbody>
-          {orders.map((order) => {
-            const item = items.find((entry) => entry.id === order.serviceId)
-            const path = `/orders/${encodeURIComponent(order.id)}`
-
-            return (
-              <tr key={order.id}>
-                <td>
-                  <strong>{item?.name ?? 'Послуга відсутня в каталозі'}</strong>
-                  <p>{order.problem}</p>
-                </td>
-                <td>{order.durationHours}</td>
-                <td>{order.needsCallback ? 'Так' : 'Ні'}</td>
-                <td>
-                  <Actions>
-                    <Link to={path}>Переглянути</Link>
-                    <Link to={`${path}/edit`}>Редагувати</Link>
-                    <AppButton
-                      variant="secondary"
-                      onClick={() => onDelete(order)}
-                    >
-                      Видалити
-                    </AppButton>
-                  </Actions>
-                </td>
-              </tr>
-            )
-          })}
+          {orders.map((order) => (
+            <OrderRow
+              key={order.id}
+              order={order}
+              serviceName={
+                names.get(order.serviceId) ?? 'Послуга відсутня в каталозі'
+              }
+              onDelete={onDelete}
+            />
+          ))}
         </tbody>
       </Table>
     </TableScroll>

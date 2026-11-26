@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 
 export default function useOrderFilters(orders, items) {
@@ -9,31 +10,38 @@ export default function useOrderFilters(orders, items) {
   const sort = ['duration-asc', 'duration-desc'].includes(rawSort)
     ? rawSort
     : 'service'
-  const names = new Map(items.map((item) => [item.id, item.name]))
   const normalizedQuery = query.trim().toLocaleLowerCase('uk')
 
-  const visibleOrders = orders.filter((order) => {
-    const text = `${names.get(order.serviceId) ?? ''} ${order.problem}`
-      .toLocaleLowerCase('uk')
-    const matchesCallback =
-      callback === 'all' ||
-      (callback === 'yes' ? order.needsCallback : !order.needsCallback)
-    return text.includes(normalizedQuery) && matchesCallback
-  })
+  const names = useMemo(
+    () => new Map(items.map((item) => [item.id, item.name])),
+    [items]
+  )
 
-  visibleOrders.sort((a, b) => {
-    let difference
-    if (sort === 'duration-asc') {
-      difference = a.durationHours - b.durationHours
-    } else if (sort === 'duration-desc') {
-      difference = b.durationHours - a.durationHours
-    } else {
-      difference = (names.get(a.serviceId) ?? '')
-        .localeCompare(names.get(b.serviceId) ?? '', 'uk')
+  const visibleOrders = useMemo(() => {
+    const result = orders.filter((order) => {
+      const text = `${names.get(order.serviceId) ?? ''} ${order.problem}`
+        .toLocaleLowerCase('uk')
+      const matchesCallback =
+        callback === 'all' ||
+        (callback === 'yes' ? order.needsCallback : !order.needsCallback)
+      return text.includes(normalizedQuery) && matchesCallback
+    })
 
-    }
-    return difference || a.id.localeCompare(b.id)
-  })
+    result.sort((a, b) => {
+      let difference
+      if (sort === 'duration-asc') {
+        difference = a.durationHours - b.durationHours
+      } else if (sort === 'duration-desc') {
+        difference = b.durationHours - a.durationHours
+      } else {
+        difference = (names.get(a.serviceId) ?? '')
+          .localeCompare(names.get(b.serviceId) ?? '', 'uk')
+      }
+      return difference || a.id.localeCompare(b.id)
+    })
+
+    return result
+  }, [orders, names, normalizedQuery, callback, sort])
 
   function setParameter(name, value, defaultValue, replace = false) {
     const next = new URLSearchParams(searchParams)
